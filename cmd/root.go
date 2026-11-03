@@ -9,7 +9,7 @@ import (
 )
 
 var rootCmd = &cobra.Command{
-	Use:   "go-media-manage",
+	Use:   "gmm",
 	Short: "CLI media manager — fetch metadata and artwork from TMDB",
 	Long: `go-media-manage scans a directory for video files, matches them against
 TMDB, and writes Jellyfin-compatible NFO files and artwork (poster, backdrop, thumbs).`,

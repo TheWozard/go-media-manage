@@ -67,7 +67,7 @@ func (c *Config) Save() error {
 
 func (c *Config) Validate() error {
 	if c.TMDBToken == "" {
-		return fmt.Errorf("TMDB Read Access Token not set — run: go-media-manage config set-token <token>")
+		return fmt.Errorf("TMDB Read Access Token not set — run: gmm config set-token <token>")
 	}
 	return nil
 }

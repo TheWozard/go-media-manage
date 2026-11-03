@@ -17,13 +17,13 @@ A CLI replacement for TinyMediaManager. Point it at a directory of TV shows or m
 
 ```sh
 # 1. Match — interactive TMDB lookup, saves matches.json
-go-media-manage match /media/TV/Breaking\ Bad
+gmm match /media/TV/Breaking\ Bad
 
 # 2. Pull — fetch metadata and artwork (opt-in)
-go-media-manage pull /media/TV/Breaking\ Bad --metadata --images
+gmm pull /media/TV/Breaking\ Bad --metadata --images
 
 # 3. Rename — rename files using the written NFO metadata
-go-media-manage rename /media/TV/Breaking\ Bad
+gmm rename /media/TV/Breaking\ Bad
 ```
 
 ## Output layout
@@ -89,7 +89,7 @@ export PATH="$PATH:$(go env GOPATH)/bin"
 Get a free Read Access Token from [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) (under the "API Read Access Token" section), then:
 
 ```sh
-go-media-manage config set-token YOUR_READ_ACCESS_TOKEN
+gmm config set-token YOUR_READ_ACCESS_TOKEN
 ```
 
 ## Commands
@@ -99,7 +99,7 @@ go-media-manage config set-token YOUR_READ_ACCESS_TOKEN
 Scans a directory, searches TMDB, and saves the result to `matches.json`. Always re-matches, overwriting any existing cache.
 
 ```sh
-go-media-manage match <directory> [flags]
+gmm match <directory> [flags]
 
 Flags:
   -t, --type string   Media type: auto, tv, movie (default "auto")
@@ -130,7 +130,7 @@ Episode groups available — pick one (or 0 for standard ordering):
 Reads `matches.json` and downloads metadata and artwork. Scope is auto-detected from the directory: a `Season N` directory targets that season only; any other directory targets everything. Use `--root` to restrict to show-level files only. Errors if `match` hasn't been run yet.
 
 ```sh
-go-media-manage pull <directory> [flags]
+gmm pull <directory> [flags]
 
 Flags:
   --root          Show-level only (tvshow.nfo, poster, backdrop)
@@ -145,13 +145,13 @@ At least one of `--metadata`, `--images`, or `--all-images` must be provided.
 
 ```sh
 # Full first-time pull
-go-media-manage pull /media/TV/Breaking\ Bad --metadata --images
+gmm pull /media/TV/Breaking\ Bad --metadata --images
 
 # Re-fetch metadata only for season 2
-go-media-manage pull "/media/TV/Breaking Bad/Season 02" --metadata
+gmm pull "/media/TV/Breaking Bad/Season 02" --metadata
 
 # Force re-download all artwork
-go-media-manage pull /media/TV/Breaking\ Bad --all-images
+gmm pull /media/TV/Breaking\ Bad --all-images
 ```
 
 ### `rename`
@@ -159,7 +159,7 @@ go-media-manage pull /media/TV/Breaking\ Bad --all-images
 Reads the NFO files written by `pull` and renames the matching video, NFO, and thumbnail to a clean standard format.
 
 ```sh
-go-media-manage rename <directory>
+gmm rename <directory>
 ```
 
 **TV:** `Show Name - S01E01 - Episode Title.mkv`  
@@ -174,15 +174,34 @@ Characters illegal on common filesystems (`:`, `*`, `?`, etc.) are replaced with
 Moves all non-MKV files (NFOs, JPGs, JSONs, etc.) into a `.archive/` subfolder at the root of the directory, preserving relative paths. Empty directories are removed after the move. `matches.json` is always skipped so the match cache is preserved.
 
 ```sh
-go-media-manage cleanup <directory>
+gmm cleanup <directory>
 ```
+
+### `open`
+
+Reads `matches.json` and opens the matched show, movie, or list on TMDB in your default browser. Pass `--season` to go straight to that season's episode list. If you run it on a `Season N` directory, it picks that season for you.
+
+```sh
+gmm open <directory> [flags]
+
+Flags:
+  -s, --season int   Open the episode list for this season
+```
+
+```sh
+gmm open /media/TV/Breaking\ Bad              # show page
+gmm open /media/TV/Breaking\ Bad -s 2         # season 2 episodes
+gmm open "/media/TV/Breaking Bad/Season 03"   # season 3 episodes
+```
+
+Shows matched with an episode group open the group page instead, because the local season numbers follow the group's ordering and not TMDB's standard seasons.
 
 ### `config`
 
 ```sh
-go-media-manage config set-token <read-access-token>   # set TMDB token
-go-media-manage config set-language <lang>             # e.g. de-DE
-go-media-manage config show                            # print current config
+gmm config set-token <read-access-token>   # set TMDB token
+gmm config set-language <lang>             # e.g. de-DE
+gmm config show                            # print current config
 ```
 
 ## Supported filename formats
