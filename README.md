@@ -198,6 +198,30 @@ gmm open "/media/TV/Breaking Bad/Season 03"   # season 3 episodes
 
 Shows matched with an episode group open the group page instead, because the local season numbers follow the group's ordering and not TMDB's standard seasons.
 
+### `watch`
+
+Watches a folder for MKV rips (e.g. from MakeMKV) and encodes each one with the [HandBrake flatpak](https://flathub.org/apps/fr.handbrake.ghb), running until you stop it. Files directly in the watch folder or one subfolder deep are picked up, and the subfolder structure is kept in the output.
+
+```sh
+gmm watch [flags]
+
+Flags:
+  --watch-dir string          Source directory to watch (default "~/Videos/mkv-input")
+  --output-dir string         Output directory for encoded files (default "~/Videos/encoded")
+  --preset string             HandBrake preset (default "H.264 MKV 1080p30")
+  --quality int               CRF quality 0-51, lower is better (default 22)
+  --delete-original           Delete original files after encoding
+  --check-interval duration   Time between directory checks (default 30s)
+```
+
+- Files modified in the last minute are skipped until they finish writing.
+- After a successful encode the original moves to `~/Videos/.completed-originals/` (or is deleted with `--delete-original`).
+- If an output already exists, which means an earlier encode was interrupted, it is renamed to `<name>.old.<timestamp>.mkv` and the file is encoded again.
+- Sleep is blocked with `systemd-inhibit` while an encode runs.
+- Logs go to `~/.local/share/mkv-watcher/logs/`: `watcher.log` plus one HandBrake log per file.
+
+Requires `flatpak install flathub fr.handbrake.ghb`.
+
 ### `download`
 
 Downloads a YouTube playlist at the best available video and audio, merged into MKV, into the given directory (default: current directory). Files are named by playlist position to match `sponsorblock`: `S01E03 - <title> [<video id>].mkv`.
