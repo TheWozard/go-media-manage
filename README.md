@@ -84,6 +84,8 @@ This places the `gmm` binary in `$GOPATH/bin` (usually `~/go/bin`). Make sure th
 export PATH="$PATH:$(go env GOPATH)/bin"
 ```
 
+With [just](https://github.com/casey/just), `just install` does the `go install` and also installs bash tab completion to `~/.local/share/bash-completion/completions/gmm`. Re-run it after pulling changes to update both. `just uninstall` removes them.
+
 ## Setup
 
 Get a free Read Access Token from [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) (under the "API Read Access Token" section), then:
@@ -195,6 +197,38 @@ gmm open "/media/TV/Breaking Bad/Season 03"   # season 3 episodes
 ```
 
 Shows matched with an episode group open the group page instead, because the local season numbers follow the group's ordering and not TMDB's standard seasons.
+
+### `download`
+
+Downloads a YouTube playlist at the best available video and audio, merged into MKV, into the given directory (default: current directory). Files are named by playlist position to match `sponsorblock`: `S01E03 - <title> [<video id>].mkv`.
+
+```sh
+gmm download <playlist-url> [directory] [flags]
+
+Flags:
+  -s, --season int   Season number used in file names (default 1)
+```
+
+Existing files are skipped, so re-running resumes an interrupted download. Requires `yt-dlp` and `ffmpeg` on PATH.
+
+### `sponsorblock`
+
+Downloads [SponsorBlock](https://sponsor.ajay.app/) skip segments for every video in a YouTube playlist, one CSV per video, named by playlist position: `S01E03 - <title> [<video id>].csv`.
+
+```sh
+gmm sponsorblock <playlist-url> [flags]
+
+Flags:
+  -o, --output string        Directory to write CSV files to (default ".")
+  -s, --season int           Season number used in file names (default 1)
+  -c, --categories strings   Categories to fetch (default sponsor,selfpromo,interaction,intro,outro)
+  -f, --force                Overwrite existing CSV files
+```
+
+- Each row is `start,end,category` in seconds, the format LosslessCut imports as segments.
+- Videos with no segments get no file. Existing files are skipped, so you can re-run it later to pick up new submissions.
+
+Requires `yt-dlp` on PATH.
 
 ### `config`
 
