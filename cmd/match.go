@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -21,7 +20,7 @@ var (
 )
 
 var matchCmd = &cobra.Command{
-	Use:   "match <directory>",
+	Use:   "match [directory]",
 	Short: "Match a directory against TMDB and cache the result",
 	Long: `Scans a directory, searches TMDB for the best match, and saves the
 result to matches.json inside the directory. Run 'pull' afterwards to
@@ -29,7 +28,7 @@ download metadata and artwork.
 
 Use --list-id to treat a TMDB list as a single-season TV series. Each item
 in the list becomes an episode, ordered by release date.`,
-	Args: cobra.ExactArgs(1),
+	Args: cobra.MaximumNArgs(1),
 	RunE: runMatch,
 }
 
@@ -40,7 +39,7 @@ func init() {
 }
 
 func runMatch(cmd *cobra.Command, args []string) error {
-	dir, err := filepath.Abs(args[0])
+	dir, err := dirArg(args)
 	if err != nil {
 		return err
 	}
@@ -73,7 +72,14 @@ func runMatch(cmd *cobra.Command, args []string) error {
 		return matchList(flagMatchListID, result, client, c)
 	}
 
-	fmt.Printf("Found %d video file(s) — detected type: %s\n", len(result.Files), result.MediaType)
+	if len(result.Files) == 0 {
+		if result.MediaType == scanner.TypeAuto {
+			return fmt.Errorf("no video files in %s to detect the media type from — pass --type tv or --type movie", dir)
+		}
+		fmt.Printf("No video files found — matching by directory name as type: %s\n", result.MediaType)
+	} else {
+		fmt.Printf("Found %d video file(s) — detected type: %s\n", len(result.Files), result.MediaType)
+	}
 
 	switch result.MediaType {
 	case scanner.TypeTV:

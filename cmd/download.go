@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"path/filepath"
 
 	"github.com/spf13/cobra"
 )
@@ -36,11 +35,7 @@ func init() {
 }
 
 func runDownload(cmd *cobra.Command, args []string) error {
-	dir := "."
-	if len(args) == 2 {
-		dir = args[1]
-	}
-	dir, err := filepath.Abs(dir)
+	dir, err := dirArg(args[1:])
 	if err != nil {
 		return err
 	}

@@ -15,7 +15,7 @@ import (
 var flagRenameRoot bool
 
 var renameCmd = &cobra.Command{
-	Use:   "rename <directory>",
+	Use:   "rename [directory]",
 	Short: "Rename media files using NFO metadata",
 	Long: `Reads NFO files in the directory and renames the matching video file,
 NFO, and thumbnail to a clean standard format.
@@ -26,7 +26,7 @@ Movie: Movie Title (2010).mkv
 Scope is inferred from the directory name: a "Season N" directory targets
 that season only; any other directory targets everything. Use --root to
 restrict to show-level files only.`,
-	Args: cobra.ExactArgs(1),
+	Args: cobra.MaximumNArgs(1),
 	RunE: runRename,
 }
 
@@ -36,7 +36,7 @@ func init() {
 }
 
 func runRename(cmd *cobra.Command, args []string) error {
-	dir, err := filepath.Abs(args[0])
+	dir, err := dirArg(args)
 	if err != nil {
 		return err
 	}

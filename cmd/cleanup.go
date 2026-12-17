@@ -13,7 +13,7 @@ import (
 var flagCleanupRoot bool
 
 var cleanupCmd = &cobra.Command{
-	Use:   "cleanup <directory>",
+	Use:   "cleanup [directory]",
 	Short: "Move non-MKV files to an archive folder",
 	Long: `Moves every non-MKV file (NFO, JPG, JSON, etc.) into an 'archive'
 subfolder at the root of the directory, preserving relative paths.
@@ -21,7 +21,7 @@ subfolder at the root of the directory, preserving relative paths.
 Scope is inferred from the directory name: a "Season N" directory targets
 that season only; any other directory targets everything. Use --root to
 restrict to root-level files only.`,
-	Args: cobra.ExactArgs(1),
+	Args: cobra.MaximumNArgs(1),
 	RunE: runCleanup,
 }
 
@@ -31,7 +31,7 @@ func init() {
 }
 
 func runCleanup(cmd *cobra.Command, args []string) error {
-	dir, err := filepath.Abs(args[0])
+	dir, err := dirArg(args)
 	if err != nil {
 		return err
 	}

@@ -3,7 +3,6 @@ package cmd
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"github.com/spf13/cobra"
 	"go-media-manage/internal/cache"
 	"go-media-manage/internal/config"
@@ -22,7 +21,7 @@ var (
 )
 
 var pullCmd = &cobra.Command{
-	Use:   "pull <directory>",
+	Use:   "pull [directory]",
 	Short: "Download metadata and artwork using the cached match",
 	Long: `Reads matches.json from the directory and fetches data from TMDB.
 
@@ -31,7 +30,7 @@ that season only; any other directory targets everything. Use --root to
 restrict to show-level files only (tvshow.nfo, poster, fanart).
 
 Pass --images and/or --metadata to select what to fetch.`,
-	Args: cobra.ExactArgs(1),
+	Args: cobra.MaximumNArgs(1),
 	RunE: runPull,
 }
 
@@ -49,7 +48,7 @@ func runPull(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("pass --images and/or --metadata to specify what to fetch")
 	}
 
-	dir, err := filepath.Abs(args[0])
+	dir, err := dirArg(args)
 	if err != nil {
 		return err
 	}

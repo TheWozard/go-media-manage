@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"runtime"
 
 	"github.com/spf13/cobra"
@@ -16,14 +15,14 @@ import (
 var flagOpenSeason int
 
 var openCmd = &cobra.Command{
-	Use:   "open <directory>",
+	Use:   "open [directory]",
 	Short: "Open the matched show or movie on TMDB in the browser",
 	Long: `Reads matches.json from the directory and opens the TMDB page in the
 default browser.
 
 Pass --season to open the episode list for that season. Running against a
 "Season N" directory selects that season automatically.`,
-	Args: cobra.ExactArgs(1),
+	Args: cobra.MaximumNArgs(1),
 	RunE: runOpen,
 }
 
@@ -33,7 +32,7 @@ func init() {
 }
 
 func runOpen(cmd *cobra.Command, args []string) error {
-	dir, err := filepath.Abs(args[0])
+	dir, err := dirArg(args)
 	if err != nil {
 		return err
 	}

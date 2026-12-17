@@ -104,6 +104,21 @@ func cleanTitle(raw string) string {
 	return strings.TrimSpace(raw)
 }
 
+// parseYear returns the year found in a file or directory name, or 0 if none.
+func parseYear(name string) int {
+	m := yearPattern.FindStringSubmatch(name)
+	if m == nil {
+		return 0
+	}
+	for _, g := range m[1:] {
+		if g != "" {
+			n, _ := strconv.Atoi(g)
+			return n
+		}
+	}
+	return 0
+}
+
 func ParseFile(path string, hint MediaType) (*MediaFile, error) {
 	ext := strings.ToLower(filepath.Ext(path))
 	if !VideoExts[ext] {
@@ -162,14 +177,7 @@ func ParseFile(path string, hint MediaType) (*MediaFile, error) {
 	// Fall back to movie — use folder name for title/year (more reliable than filename)
 	mf.Type = TypeMovie
 	folderName := filepath.Base(filepath.Dir(path))
-	if m := yearPattern.FindStringSubmatch(folderName); m != nil {
-		for i := 1; i < len(m); i++ {
-			if m[i] != "" {
-				mf.Year, _ = strconv.Atoi(m[i])
-				break
-			}
-		}
-	}
+	mf.Year = parseYear(folderName)
 	mf.Title = cleanTitle(folderName)
 	return mf, nil
 }
@@ -183,7 +191,9 @@ type ScanResult struct {
 	Files     []*MediaFile
 }
 
-// Scan walks dir and returns grouped results.
+// Scan walks dir and returns grouped results. A directory without video files is
+// not an error: the title and year come from the directory name, and MediaType is
+// the hint (so it stays TypeAuto when there is nothing to detect the type from).
 func Scan(dir string, hint MediaType) (*ScanResult, error) {
 	info, err := os.Stat(dir)
 	if err != nil {
@@ -215,7 +225,13 @@ func Scan(dir string, hint MediaType) (*ScanResult, error) {
 	}
 
 	if len(files) == 0 {
-		return nil, fmt.Errorf("no video files found in %s", dir)
+		name := filepath.Base(dir)
+		result.MediaType = hint
+		result.Title = cleanTitle(name)
+		if hint != TypeTV {
+			result.Year = parseYear(name)
+		}
+		return result, nil
 	}
 
 	result.Files = files

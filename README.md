@@ -96,16 +96,20 @@ gmm config set-token YOUR_READ_ACCESS_TOKEN
 
 ## Commands
 
+Commands that take a `[directory]` use the current directory if you leave it out.
+
 ### `match`
 
 Scans a directory, searches TMDB, and saves the result to `matches.json`. Always re-matches, overwriting any existing cache.
 
 ```sh
-gmm match <directory> [flags]
+gmm match [directory] [flags]
 
 Flags:
   -t, --type string   Media type: auto, tv, movie (default "auto")
 ```
+
+The directory doesn't need to contain any video files yet. If it's empty, pass `--type tv` or `--type movie`, and the search uses the directory name.
 
 When TMDB returns multiple results you'll be prompted to pick one:
 
@@ -132,7 +136,7 @@ Episode groups available — pick one (or 0 for standard ordering):
 Reads `matches.json` and downloads metadata and artwork. Scope is auto-detected from the directory: a `Season N` directory targets that season only; any other directory targets everything. Use `--root` to restrict to show-level files only. Errors if `match` hasn't been run yet.
 
 ```sh
-gmm pull <directory> [flags]
+gmm pull [directory] [flags]
 
 Flags:
   --root          Show-level only (tvshow.nfo, poster, backdrop)
@@ -161,7 +165,7 @@ gmm pull /media/TV/Breaking\ Bad --all-images
 Reads the NFO files written by `pull` and renames the matching video, NFO, and thumbnail to a clean standard format.
 
 ```sh
-gmm rename <directory>
+gmm rename [directory]
 ```
 
 **TV:** `Show Name - S01E01 - Episode Title.mkv`  
@@ -176,7 +180,7 @@ Characters illegal on common filesystems (`:`, `*`, `?`, etc.) are replaced with
 Moves all non-MKV files (NFOs, JPGs, JSONs, etc.) into a `.archive/` subfolder at the root of the directory, preserving relative paths. Empty directories are removed after the move. `matches.json` is always skipped so the match cache is preserved.
 
 ```sh
-gmm cleanup <directory>
+gmm cleanup [directory]
 ```
 
 ### `open`
@@ -184,7 +188,7 @@ gmm cleanup <directory>
 Reads `matches.json` and opens the matched show, movie, or list on TMDB in your default browser. Pass `--season` to go straight to that season's episode list. If you run it on a `Season N` directory, it picks that season for you.
 
 ```sh
-gmm open <directory> [flags]
+gmm open [directory] [flags]
 
 Flags:
   -s, --season int   Open the episode list for this season

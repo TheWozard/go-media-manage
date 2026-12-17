@@ -18,13 +18,13 @@ var (
 )
 
 var swapCmd = &cobra.Command{
-	Use:   "swap <directory> <epA> <epB>",
+	Use:   "swap [directory] <epA> <epB>",
 	Short: "Swap media files between two episodes",
 	Long: `Swaps the video files for two episodes. Use --image to also swap
 thumbnails and --metadata to also swap NFO files.
 
 Episode format: s1e2 or S01E04`,
-	Args: cobra.ExactArgs(3),
+	Args: cobra.RangeArgs(2, 3),
 	RunE: runSwap,
 }
 
@@ -47,37 +47,39 @@ func parseEpSpec(s string) (season, episode int, err error) {
 }
 
 func runSwap(cmd *cobra.Command, args []string) error {
-	dir, err := filepath.Abs(args[0])
+	// The episodes are always the last two args; the directory before them is optional.
+	dir, err := dirArg(args[:len(args)-2])
 	if err != nil {
 		return err
 	}
+	args = args[len(args)-2:]
 
-	sA, eA, err := parseEpSpec(args[1])
+	sA, eA, err := parseEpSpec(args[0])
 	if err != nil {
 		return err
 	}
 
 	videoA, err := findEpisodeVideo(dir, sA, eA)
 	if err != nil {
-		return fmt.Errorf("episode %s: %w", args[1], err)
+		return fmt.Errorf("episode %s: %w", args[0], err)
 	}
 
 	var videoB string
-	if sB, eB, err := parseEpSpec(args[2]); err == nil {
+	if sB, eB, err := parseEpSpec(args[1]); err == nil {
 		if sA == sB && eA == eB {
 			return fmt.Errorf("both episode specs are the same")
 		}
 		videoB, err = findEpisodeVideo(dir, sB, eB)
 		if err != nil {
-			return fmt.Errorf("episode %s: %w", args[2], err)
+			return fmt.Errorf("episode %s: %w", args[1], err)
 		}
 	} else {
-		videoB, err = findEpisodeVideoByName(dir, args[2])
+		videoB, err = findEpisodeVideoByName(dir, args[1])
 		if err != nil {
-			return fmt.Errorf("searching for %q: %w", args[2], err)
+			return fmt.Errorf("searching for %q: %w", args[1], err)
 		}
 		if videoA == videoB {
-			return fmt.Errorf("search matched the same file as %s", args[1])
+			return fmt.Errorf("search matched the same file as %s", args[0])
 		}
 	}
 
@@ -116,7 +118,7 @@ func runSwap(cmd *cobra.Command, args []string) error {
 		}
 	}
 
-	fmt.Printf("\nSwapped %d file(s) between %s and %s.\n", len(pairs), args[1], args[2])
+	fmt.Printf("\nSwapped %d file(s) between %s and %s.\n", len(pairs), args[0], args[1])
 	return nil
 }
 
